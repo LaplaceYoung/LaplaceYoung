@@ -87,11 +87,6 @@
     document.body.appendChild(s); setTimeout(() => s.remove(), 500); });
   document.addEventListener('click', e => { if (e.target.closest('[data-top]')) scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
 
-  /* masthead fit */
-  const mastd = $1('#mastd');
-  function fitD() { if (!mastd) return; mastd.style.fontSize = '100px';
-    mastd.style.fontSize = Math.min(360, 100 * mastd.clientWidth / mastd.firstElementChild.getBoundingClientRect().width) + 'px'; }
-  addEventListener('resize', fitD);
 
   /* posts: tag filter */
   const chips = $1('[data-chips]');
@@ -196,6 +191,6 @@
     spawn(); size(); requestAnimationFrame(loop);
   })();
 
-  const settle = () => { fitD(); const rd = $1('.pg .room'); if (rd) rd.scrollLeft = (rd.scrollWidth - rd.clientWidth) * .5; window.RUN && RUN.size(); $$('.rough').forEach(paint); };
+  const settle = () => { const rd = $1('.pg .room'); if (rd) rd.scrollLeft = (rd.scrollWidth - rd.clientWidth) * .5; window.RUN && RUN.size(); $$('.rough').forEach(paint); };
   requestAnimationFrame(settle); document.fonts.ready.then(settle);
 })();

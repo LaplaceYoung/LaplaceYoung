@@ -187,7 +187,7 @@ def ic(n, cls='i'):
 
 def head(cur):
     nav = ''.join(f'<a href="{u(k + "/")}" class="{"cur" if k == cur else ""}"><i>0{i + 1}</i><span>{t}</span></a>' for i, (k, t) in enumerate(C['nav']))
-    return f'<header class="corner mono"><a class="logo" href="{u()}">laplace</a><nav>{nav}</nav></header>'
+    return f'<header class="corner mono"><a class="logo" href="{u()}" aria-label="laplace">{LOGO}</a><nav>{nav}</nav></header>'
 
 
 def foot():
@@ -197,6 +197,9 @@ def foot():
 
 
 DEFS = (ROOT / 'src/defs.svg').read_text('utf-8')
+_w = (ROOT / 'src/laplace.svg').read_text('utf-8')
+WORD_W, WORD_H = (int(round(float(x) / 19)) for x in re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', _w).groups())
+WORD = _w.replace('<svg xmlns="http://www.w3.org/2000/svg"', '<svg class="word" aria-hidden="true"').strip()
 FAV = "data:image/svg+xml," + urllib.parse.quote('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#111"/><path d="M32 8 C34 26 38 30 56 32 C38 34 34 38 32 56 C30 38 26 34 8 32 C26 30 30 26 32 8 Z" fill="#fff"/></svg>')
 VER = {}
 
@@ -268,7 +271,7 @@ def build_home(posts, ideas):
     first = u('posts/' + posts[0]['slug'] + '/') if posts else u('posts/')
     tag = lambda k, l, s: f'<a class="tag" href="{u(l)}" data-k="{k}" style="{s}">{C["tag_" + k]}{tagline("")}</a>'
     body = f'''<div class="mastd">
-<h1 class="big boil" id="mastd"><span class="nm">laplace</span></h1>
+<h1 class="big boil" id="mastd" aria-label="laplace">{WORD}</h1>
 <div class="who"><svg class="art" viewBox="200 60 680 880" data-kidart aria-hidden="true"></svg></div>
 </div>
 <div class="wrap">
@@ -498,12 +501,15 @@ def build_font(docs):
 
 
 def main():
+    global LOGO
+    LOGO = f'<img class="boil" src="{u("assets/laplace.svg")}" alt="laplace" width="{WORD_W}" height="{WORD_H}">'
     shutil.rmtree(OUT, ignore_errors=True)
     (OUT / 'assets').mkdir(parents=True)
     for src, dst, k in [('src/site.css', 'site.css', 'css'), ('src/site.js', 'site.js', 'js'), ('gen/assets.js', 'art.js', 'art')]:
         b = (ROOT / src).read_bytes()
         (OUT / 'assets' / dst).write_bytes(b)
         VER[k] = hashlib.sha1(b).hexdigest()[:8]
+    shutil.copy(ROOT / 'src/laplace.svg', OUT / 'assets/laplace.svg')
     if (ROOT / 'src/og.png').exists():
         shutil.copy(ROOT / 'src/og.png', OUT / 'og.png')
     (OUT / '.nojekyll').write_text('')

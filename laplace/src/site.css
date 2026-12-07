@@ -410,3 +410,8 @@ html.b0 .ink,html.b0 .boil{filter:url(#boil0)} html.b1 .ink,html.b1 .boil{filter
 .pg .body ol>li{counter-increment:ol;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start}
 .pg .body ol>li::before{content:counter(ol);width:22px;height:22px;margin-top:5px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:50%;font:11px/1 var(--mono)}
 .pg .body>h2{margin-bottom:0}.pg .body>h2+*{margin-top:.8em}
+/* hand-lettered wordmark */
+.pg .mastd h1{font-size:0;line-height:0;padding:14px 0 0}
+.pg .mastd h1 .word{display:block;width:min(100%,1180px);height:auto}
+.pg .corner .logo img{display:block;height:28px;width:auto}
+@media (max-width:760px){.pg .corner .logo img{height:24px}.pg .mastd h1 .word{width:100%}}
