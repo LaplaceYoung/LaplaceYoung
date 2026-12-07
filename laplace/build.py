@@ -43,7 +43,7 @@ C = {  # site copy
     'mail_p': '想说什么都可以：问题、反驳、一个你最近在想的点子。',
     'mail_btn': '写留言',
     'foot': '© {y} laplace · 用手和 AI 一起画的',
-    'posts_page': '文章', 'all_tags': '全部',
+    'posts_page': '文章', 'posts_sub': '关于模型、产品，以及 AGI 之后普通人的生活。目前 {n} 篇，写得慢，但都认真。', 'all_tags': '全部',
     'back': '返回文章', 'prev': '上一篇', 'next': '下一篇',
     'cmt_h': '评论', 'cmt_btn': '去 GitHub 评论', 'cmt_empty': '还没有评论，来留下第一句。',
     'ideas_page': '奇思', 'prev_idea': '上一条', 'next_idea': '下一条',
@@ -242,8 +242,12 @@ def page(path, title, body, cur='', desc=None, home=False):
 
 def prow(i, p, tags=False):
     t = f' data-tags="{esc(",".join(p["tags"]))}"' if tags else ''
-    return (f'<a class="prow" href="{u("posts/" + p["slug"] + "/")}" data-peek="{PEEK[i % 6]}"{t}><span class="n">{i + 1:02d}</span>'
-            f'<span class="t big">{esc(p["title"])}</span><span class="m mono">{p["date"]:%Y.%m.%d}</span>{mk("check", "chk")}</a>')
+    ex = ''
+    if tags:
+        ex = (f'<span class="ex">{esc(p.get("summary") or p["text"][:60])}</span>'
+              f'<span class="tg mono">{"".join(f"<i>#{esc(x)}</i>" for x in p["tags"])}<i>约 {p["mins"]} 分钟</i></span>')
+    return (f'<a class="prow{" full" if tags else ""}" href="{u("posts/" + p["slug"] + "/")}" data-peek="{PEEK[i % 6]}"{t}><span class="n">{i + 1:02d}</span>'
+            f'<span class="tx"><span class="t big">{esc(p["title"])}</span>{ex}</span><span class="m mono">{p["date"]:%Y.%m.%d}</span>{mk("check", "chk")}</a>')
 
 
 def note(i, x, cls='', ex=0):
@@ -308,8 +312,9 @@ def build_home(posts, ideas):
     page('', 'laplace', body, home=True)
 
 
-def phead(no, h, artn, vb):
-    return f'''<div class="phead"><div><div class="no">{no}</div><h1 class="big">{h}</h1></div>
+def phead(no, h, artn, vb, sub=''):
+    sub = f'<p class="sub">{sub}</p>' if sub else ''
+    return f'''<div class="phead"><div><div class="no">{no}</div><h1 class="big">{h}</h1>{sub}</div>
 <div class="pic"><svg class="art" data-art="{artn}" data-vb="{vb}" aria-hidden="true"></svg></div></div>'''
 
 
@@ -326,7 +331,7 @@ def build_posts(posts):
             i += 1
         years += f'<div class="yr"><div class="y">{y}</div><div>{rows}</div></div>'
     body = f'''<div class="wrap">
-{phead('01', C['posts_page'], 'write', '230 100 720 840')}
+{phead('01', C['posts_page'], 'write', '230 100 720 840', C['posts_sub'].format(n=len(posts)))}
 <div class="chips mono" data-chips>{chips}</div>
 {years}
 <div class="endmk">{mk('aster')}</div>
@@ -356,21 +361,24 @@ def build_post(i, p, posts, cmts):
     tags = ''.join(f'<a href="{u("posts/")}">#{esc(t)}</a>' for t in p['tags'])
     issue = f'https://github.com/{REPO}/issues/new?' + urllib.parse.urlencode({'template': 'comment.yml', 'title': f'[{p["slug"]}] {p["title"]}', 'labels': 'comment'})
     lede = f'<p class="lede">{esc(p["summary"])}</p>' if p.get('summary') else ''
+    meta = f'<span>{p["date"]:%Y.%m.%d}</span>{tags}<span>约 {p["mins"]} 分钟</span>'
+    ncm = comments_for(p, cmts)
     body = f'''<div class="wrap">
 <div class="post">
-<nav class="toc mono" data-toc aria-label="目录">{toc}</nav>
+<header class="art-h"><a class="back mono" href="{u('posts/')}">{mk('curl')}<span>{C['back']}</span></a>
+<h1 class="big">{esc(p['title'])}</h1>{lede}
+<div class="meta mono">{meta}</div></header>
+<nav class="toc mono" data-toc aria-label="目录"><b>目录</b>{toc}</nav>
 <article>
-<a class="back mono" href="{u('posts/')}">{mk('curl')}<span>{C['back']}</span></a>
-<header class="art-h"><h1 class="big">{esc(p['title'])}</h1>{lede}
-<div class="meta mono"><span>{p['date']:%Y.%m.%d}</span>{tags}<span>约 {p['mins']} 分钟</span></div></header>
 <div class="body">{p['html']}</div>
 <div class="pnav">{nav(older, C['prev'])}{nav(newer, C['next'])}</div>
 <section class="cmts" id="comments">
 <div class="hd"><h2>{C['cmt_h']}</h2><a class="btn rough wiggle" href="{esc(issue)}" target="_blank" rel="noopener"><svg class="ink"><use href="#d-gh"/></svg><span>{C['cmt_btn']}</span></a></div>
-{comments_for(p, cmts)}
+{ncm}
 </section>
 </article>
-<div class="sp"></div>
+<aside class="side mono"><div class="card rough"><dl><dt>日期</dt><dd>{p['date']:%Y.%m.%d}</dd><dt>阅读</dt><dd>约 {p['mins']} 分钟</dd><dt>标签</dt><dd>{tags}</dd></dl>
+<a class="go" href="#comments">{mk('curl')}<span>{C['cmt_h']}</span></a></div></aside>
 </div>
 {foot()}
 </div>'''
