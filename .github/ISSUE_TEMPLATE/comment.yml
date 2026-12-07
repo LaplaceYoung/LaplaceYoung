@@ -1,0 +1,12 @@
+name: 文章评论
+description: 评论 laplace 上的一篇文章（标题请保留开头的 [文章名]）
+title: "[slug] 文章标题"
+labels: ["comment"]
+body:
+  - type: textarea
+    id: comment
+    attributes:
+      label: 评论
+      description: 大约两分钟后会出现在对应文章的评论区。
+    validations:
+      required: true

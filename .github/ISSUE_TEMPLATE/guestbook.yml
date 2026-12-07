@@ -1,0 +1,12 @@
+name: 留言
+description: 在 laplace 的留言墙上贴一张便签
+title: "留言"
+labels: ["guestbook"]
+body:
+  - type: textarea
+    id: message
+    attributes:
+      label: 想说的话
+      description: 大约两分钟后会出现在 https://laplaceyoung.github.io/LaplaceYoung/guestbook/ 。我的回复会写在评论里。
+    validations:
+      required: true

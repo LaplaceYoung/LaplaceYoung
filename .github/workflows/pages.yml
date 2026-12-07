@@ -1,0 +1,54 @@
+name: laplace site
+
+on:
+  push:
+    branches: [main]
+    paths: ["laplace/**", ".github/workflows/pages.yml"]
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, deleted]
+  issue_comment:
+    types: [created, edited, deleted]
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  issues: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown==3.7 pyyaml==6.0.2 fonttools==4.55.3 brotli==1.1.0
+      - uses: actions/cache@v4
+        with:
+          path: laplace/.cache/fonts
+          key: noto-serif-sc-black-v1
+      - run: python laplace/build.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SITE_BASE: /LaplaceYoung/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: laplace/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
