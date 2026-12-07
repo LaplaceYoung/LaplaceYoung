@@ -69,6 +69,7 @@ size: lg                # lg/wd/普通，控制便签墙尺寸
 |---|---|---|---|
 | 推荐 | `laplaceyoung.github.io` | https://laplaceyoung.github.io/ | 根路径，链接最短 |
 | 备选 | `laplace` | https://laplaceyoung.github.io/laplace/ | 需配置 base 路径 |
+| 当前 | `LaplaceYoung`（子目录 `laplace/`） | https://laplaceyoung.github.io/LaplaceYoung/laplace/ | 已部署，README 保留在根路径 |
 
 原型里的 Issue 链接暂按推荐方案写。
 
