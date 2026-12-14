@@ -433,11 +433,14 @@ def build_design(items):
         for demo in ['luma-veil', 'upload-card']
         if any(x.get('demo') == demo for x in items)
     )
-    body = f'''<div class="wrap">
-{phead('03', '设计', 'write', '230 100 720 840', '收集值得拆解和复刻的界面动效、交互细节与视觉实验。先看效果，再看它是怎么被做出来的。')}
+    body = f'''<div class="wrap designindex">
+<aside class="designrail" aria-hidden="true"><div class="railno mono">No. {len(items):03d} / EXP</div><div class="railword">DESIGN</div><div class="railfoot mono">设计实验<br>Since 2026</div></aside>
+<div class="designcontent">
+<header class="designindexhead"><div><h1>设计</h1><p>收集值得拆解和复刻的界面动效、交互细节与视觉实验。先看效果，再看它是怎么被做出来的。</p></div><div class="designcount">{len(items):03d}</div></header>
 <div class="chips mono" data-chips>{chips}</div>
 <div class="designgrid">{cards}</div>
 <div class="endmk">{mk('aster')}</div>
+</div>
 {scripts}
 {foot()}
 </div>'''
