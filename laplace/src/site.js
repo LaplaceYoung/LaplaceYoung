@@ -93,6 +93,7 @@
   if (chips) chips.addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return;
     $$('.chip', chips).forEach(x => x.classList.toggle('on', x === c)); const t = c.dataset.tag;
     $$('.prow[data-tags]').forEach(p => p.hidden = !!t && !p.dataset.tags.split(',').includes(t));
+    $$('.design-card[data-cat]').forEach(p => p.hidden = !!t && p.dataset.cat !== t);
     $$('.yr').forEach(y => y.hidden = ![...$$('.prow', y)].some(p => !p.hidden)); });
 
   /* post: reading progress + toc */
