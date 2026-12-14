@@ -405,10 +405,16 @@ def design_card(i, x):
     cat = x.get('category') or '未分类'
     tags = ''.join(f'<i>#{esc(t)}</i>' for t in x['tags'])
     summary = esc(x.get('summary') or x['text'][:72])
-    live = x.get('demo') == 'luma-veil'
-    thumb = '<luma-veil-loader class="thumb-loader" data-phase="loading" aria-hidden="true"></luma-veil-loader>' if live else ''
+    demo = x.get('demo')
+    live = demo in {'luma-veil', 'upload-card'}
+    if demo == 'luma-veil':
+        thumb = '<luma-veil-loader class="thumb-loader" data-phase="loading" aria-hidden="true"></luma-veil-loader>'
+    elif demo == 'upload-card':
+        thumb = '<span class="upload-thumb-card" aria-hidden="true"><i></i><b></b></span>'
+    else:
+        thumb = ''
     return f'''<a class="design-card rough" href="{u('design/' + x['slug'] + '/')}" data-cat="{esc(cat)}">
-<div class="dthumb{" live" if live else ""}">{thumb}<span class="dno">{i + 1:03d}</span><span class="dstatus mono">{esc(x.get('status') or '实验')}</span></div>
+<div class="dthumb{" live" if live else ""}">{thumb}<span class="dno">{(x.get('number') or i + 1):03d}</span><span class="dstatus mono">{esc(x.get('status') or '实验')}</span></div>
 <div class="dmeta mono"><span>{esc(cat)}</span><span>{x['date']:%Y.%m.%d}</span></div>
 <h2>{esc(x['title'])}</h2><p>{summary}</p><div class="tg mono">{tags}</div>
 </a>'''
@@ -422,13 +428,17 @@ def build_design(items):
             cats.append(cat)
     chips = f'<button class="chip on" data-tag="">{C["all_tags"]}</button>' + ''.join(f'<button class="chip" data-tag="{esc(cat)}">{esc(cat)}</button>' for cat in cats)
     cards = ''.join(design_card(i, x) for i, x in enumerate(items))
-    luma_script = f'<script src="{u("assets/design/luma-veil/luma-veil.js")}"></script>' if any(x.get('demo') == 'luma-veil' for x in items) else ''
+    scripts = ''.join(
+        f'<script src="{u("assets/design/" + demo + "/" + demo + ".js")}"></script>'
+        for demo in ['luma-veil', 'upload-card']
+        if any(x.get('demo') == demo for x in items)
+    )
     body = f'''<div class="wrap">
 {phead('03', '设计', 'write', '230 100 720 840', '收集值得拆解和复刻的界面动效、交互细节与视觉实验。先看效果，再看它是怎么被做出来的。')}
 <div class="chips mono" data-chips>{chips}</div>
 <div class="designgrid">{cards}</div>
 <div class="endmk">{mk('aster')}</div>
-{luma_script}
+{scripts}
 {foot()}
 </div>'''
     page('design/', '设计', body, 'design', desc='laplace 的设计实验：复刻和拆解优秀的界面动效、交互细节与视觉效果。')
@@ -465,12 +475,48 @@ def build_design_item(i, x, items):
 </div>
 <script src="{u('assets/design/luma-veil/luma-veil.js')}"></script>
 </div>'''
+    elif demo == 'upload-card':
+        frame = f'''<div class="upload-app rough" data-upload-card-app>
+<div class="playbar mono"><span>Live interactive demo</span><span>Pointer / Drag & drop</span></div>
+<div class="upload-scene" data-upload-scene data-state="idle">
+<div class="upload-card" data-upload-card>
+<div class="upload-aurora a"></div><div class="upload-aurora b"></div><div class="upload-aurora c"></div>
+<canvas class="upload-canvas" data-upload-canvas aria-hidden="true"></canvas>
+<div class="upload-spotlight"></div><div class="upload-dots"></div>
+<div class="upload-content">
+<svg class="upload-icon" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="12" width="30" height="26" rx="5"/><circle cx="19" cy="22" r="3"/><path d="M12 35 L22 27 L29 33 L34 29 L39 35"/><path d="M34 15v8M30 19h8"/></svg>
+<h3 data-upload-title>提出想法或上传照片</h3>
+<p data-upload-sub>描述你想生成的内容，或直接拖放一张照片</p>
+<div class="upload-progress" data-upload-progress><i></i></div>
+</div>
+</div>
+<div class="upload-refstack" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<div class="upload-results" data-upload-results><i></i><i data-upload-result></i><i></i></div>
+<div class="upload-prompt mono"><span>+</span><em>描述你的图片</em><span>图片</span></div>
+</div>
+<div class="phasebar mono" aria-label="上传状态控制">
+<button data-upload-phase="idle" aria-pressed="true">idle</button>
+<button data-upload-phase="drag" aria-pressed="false">drag</button>
+<button data-upload-phase="upload" aria-pressed="false">upload</button>
+<button data-upload-phase="complete" aria-pressed="false">complete</button>
+<button data-upload-cycle aria-pressed="false">循环演示</button>
+</div>
+<div class="luma-panel">
+<div class="panelhead"><b>参数面板</b><span class="mono">涟漪 / 点阵 / 光场</span></div>
+<div class="luma-controls" data-upload-controls></div>
+<div class="luma-actions mono">
+<button data-upload-copy>复制参数 JSON</button><button data-upload-preset>参考预设</button><button data-upload-reset>重置默认</button>
+<div class="copy-state" data-upload-state></div>
+</div>
+</div>
+<script src="{u('assets/design/upload-card/upload-card.js')}"></script>
+</div>'''
     else:
         frame = '<p class="empty">这个实验还没有可交互 demo。</p>'
     meta = f'<span>{x["date"]:%Y.%m.%d}</span><span>{esc(cat)}</span><span>{esc(x.get("status") or "实验")}</span>{tags}{source}'
     body = f'''<div class="wrap designpage">
 <header class="designhead"><a class="back mono" href="{u('design/')}">{mk('curl')}<span>返回设计</span></a>
-<div class="designno">{i + 1:03d}</div><h1 class="big">{esc(x['title'])}</h1>
+<div class="designno">{(x.get('number') or i + 1):03d}</div><h1 class="big">{esc(x['title'])}</h1>
 <p class="lede">{esc(x.get('summary') or x['text'][:90])}</p><div class="designmeta mono">{meta}</div></header>
 <div class="designlab">
 <section class="playground rough" aria-label="可交互 demo">{frame}</section>
