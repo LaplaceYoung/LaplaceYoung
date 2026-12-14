@@ -31,7 +31,7 @@ FONT_URL = 'https://raw.githubusercontent.com/notofonts/noto-cjk/main/Serif/Subs
 C = {  # site copy
     'title': 'laplace',
     'desc': 'laplace 的草稿本：一个 AI 产品经理写下的文章、奇思和留言。相信 AGI 应该带来平权、自由，和正常的生产力解放。',
-    'nav': [('posts', '文章'), ('ideas', '奇思'), ('guestbook', '留言'), ('about', '关于')],
+    'nav': [('posts', '文章'), ('ideas', '奇思'), ('design', '设计'), ('guestbook', '留言'), ('about', '关于')],
     'hero_h': '在做 AI 产品，<br>也在想 AI 之后的世界',
     'hero_p': '我是 laplace，一名 AI 产品经理。相信 AGI 应该带来平权、自由，和正常的生产力解放。',
     'hero_btn': '读最新一篇',
@@ -401,6 +401,87 @@ def build_ideas(ideas):
     page('ideas/', C['ideas_page'], body, 'ideas')
 
 
+def design_card(i, x):
+    cat = x.get('category') or '未分类'
+    tags = ''.join(f'<i>#{esc(t)}</i>' for t in x['tags'])
+    summary = esc(x.get('summary') or x['text'][:72])
+    live = x.get('demo') == 'luma-veil'
+    thumb = '<luma-veil-loader class="thumb-loader" data-phase="loading" aria-hidden="true"></luma-veil-loader>' if live else ''
+    return f'''<a class="design-card rough" href="{u('design/' + x['slug'] + '/')}" data-cat="{esc(cat)}">
+<div class="dthumb{" live" if live else ""}">{thumb}<span class="dno">{i + 1:03d}</span><span class="dstatus mono">{esc(x.get('status') or '实验')}</span></div>
+<div class="dmeta mono"><span>{esc(cat)}</span><span>{x['date']:%Y.%m.%d}</span></div>
+<h2>{esc(x['title'])}</h2><p>{summary}</p><div class="tg mono">{tags}</div>
+</a>'''
+
+
+def build_design(items):
+    cats = []
+    for x in items:
+        cat = x.get('category') or '未分类'
+        if cat not in cats:
+            cats.append(cat)
+    chips = f'<button class="chip on" data-tag="">{C["all_tags"]}</button>' + ''.join(f'<button class="chip" data-tag="{esc(cat)}">{esc(cat)}</button>' for cat in cats)
+    cards = ''.join(design_card(i, x) for i, x in enumerate(items))
+    luma_script = f'<script src="{u("assets/design/luma-veil/luma-veil.js")}"></script>' if any(x.get('demo') == 'luma-veil' for x in items) else ''
+    body = f'''<div class="wrap">
+{phead('03', '设计', 'write', '230 100 720 840', '收集值得拆解和复刻的界面动效、交互细节与视觉实验。先看效果，再看它是怎么被做出来的。')}
+<div class="chips mono" data-chips>{chips}</div>
+<div class="designgrid">{cards}</div>
+<div class="endmk">{mk('aster')}</div>
+{luma_script}
+{foot()}
+</div>'''
+    page('design/', '设计', body, 'design', desc='laplace 的设计实验：复刻和拆解优秀的界面动效、交互细节与视觉效果。')
+
+
+def build_design_item(i, x, items):
+    newer = items[i - 1] if i > 0 else None
+    older = items[i + 1] if i + 1 < len(items) else None
+    nav = lambda q, lab: (f'<a class="rough wiggle" href="{u("design/" + q["slug"] + "/")}">{mk("curl", "ar")}<span class="mono">{lab}</span><span class="t">{esc(q["title"])}</span></a>'
+                          if q else '<span class="none"></span>')
+    cat = x.get('category') or '未分类'
+    tags = ''.join(f'<span>#{esc(t)}</span>' for t in x['tags'])
+    source = f'<a href="{esc(x["source"])}" target="_blank" rel="noopener">参考来源</a>' if x.get('source') else ''
+    demo = x.get('demo')
+    if demo == 'luma-veil':
+        frame = f'''<div class="luma-app rough" data-luma-app>
+<div class="playbar mono"><span>Live interactive demo</span><span>WebGL / Canvas</span></div>
+<div class="image-gen-shimmer-placeholder" data-luma-stage data-phase="loading" aria-label="图像生成加载占位">
+<div class="result-image"></div><luma-veil-loader data-phase="loading"></luma-veil-loader>
+</div>
+<div class="phasebar mono" aria-label="动画阶段控制">
+<button data-luma-phase="loading" aria-pressed="true">loading</button>
+<button data-luma-phase="transitioning" aria-pressed="false">transitioning</button>
+<button data-luma-phase="complete" aria-pressed="false">complete</button>
+<button data-luma-cycle aria-pressed="false">循环演示</button>
+</div>
+<div class="luma-panel">
+<div class="panelhead"><b>参数面板</b><span class="mono">光场 / 点阵 / 颜色</span></div>
+<div class="luma-controls" data-luma-controls></div>
+<div class="luma-actions mono">
+<button data-luma-copy>复制参数 JSON</button><button data-luma-preset>参考预设</button><button data-luma-reset>重置默认</button>
+<div class="copy-state" data-luma-state></div>
+</div>
+</div>
+<script src="{u('assets/design/luma-veil/luma-veil.js')}"></script>
+</div>'''
+    else:
+        frame = '<p class="empty">这个实验还没有可交互 demo。</p>'
+    meta = f'<span>{x["date"]:%Y.%m.%d}</span><span>{esc(cat)}</span><span>{esc(x.get("status") or "实验")}</span>{tags}{source}'
+    body = f'''<div class="wrap designpage">
+<header class="designhead"><a class="back mono" href="{u('design/')}">{mk('curl')}<span>返回设计</span></a>
+<div class="designno">{i + 1:03d}</div><h1 class="big">{esc(x['title'])}</h1>
+<p class="lede">{esc(x.get('summary') or x['text'][:90])}</p><div class="designmeta mono">{meta}</div></header>
+<div class="designlab">
+<section class="playground rough" aria-label="可交互 demo">{frame}</section>
+<article class="designnotes"><div class="body">{x['html']}</div></article>
+</div>
+<div class="pnav designpnav">{nav(older, C['prev'])}{nav(newer, C['next'])}</div>
+{foot()}
+</div>'''
+    page(f'design/{x["slug"]}/', x['title'], body, 'design', desc=x.get('summary') or x['text'][:110])
+
+
 def build_idea(i, x, ideas):
     newer = ideas[i - 1] if i > 0 else None
     older = ideas[i + 1] if i + 1 < len(ideas) else None
@@ -510,13 +591,15 @@ def main():
         (OUT / 'assets' / dst).write_bytes(b)
         VER[k] = hashlib.sha1(b).hexdigest()[:8]
     shutil.copy(ROOT / 'src/laplace.svg', OUT / 'assets/laplace.svg')
+    if (ROOT / 'src/design').exists():
+        shutil.copytree(ROOT / 'src/design', OUT / 'assets/design', dirs_exist_ok=True)
     if (ROOT / 'src/og.png').exists():
         shutil.copy(ROOT / 'src/og.png', OUT / 'og.png')
     (OUT / '.nojekyll').write_text('')
     (OUT / 'laplace').mkdir()
     (OUT / 'laplace/index.html').write_text(f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={u()}"><link rel="canonical" href="{u()}">', 'utf-8')
 
-    posts, ideas = load('posts'), load('ideas')
+    posts, ideas, design = load('posts'), load('ideas'), load('design')
     gb, cmts = issues('guestbook'), issues('comment')
     build_home(posts, ideas)
     build_posts(posts)
@@ -525,14 +608,17 @@ def main():
     build_ideas(ideas)
     for i, x in enumerate(ideas):
         build_idea(i, x, ideas)
+    build_design(design)
+    for i, x in enumerate(design):
+        build_design_item(i, x, design)
     build_guestbook(gb)
     build_about()
     build_404()
     build_rss(posts)
-    paths = ['', 'posts/', 'ideas/', 'guestbook/', 'about/'] + [f'posts/{p["slug"]}/' for p in posts] + [f'ideas/{x["slug"]}/' for x in ideas]
+    paths = ['', 'posts/', 'ideas/', 'design/', 'guestbook/', 'about/'] + [f'posts/{p["slug"]}/' for p in posts] + [f'ideas/{x["slug"]}/' for x in ideas] + [f'design/{x["slug"]}/' for x in design]
     build_sitemap(paths)
     build_font([f.read_text('utf-8') for f in OUT.rglob('*.html')])
-    print(f'built {len(posts)} posts, {len(ideas)} ideas, {len(gb)} guestbook notes, {len(cmts)} comment threads -> {OUT}')
+    print(f'built {len(posts)} posts, {len(ideas)} ideas, {len(design)} design experiments, {len(gb)} guestbook notes, {len(cmts)} comment threads -> {OUT}')
 
 
 if __name__ == '__main__':

@@ -13,6 +13,8 @@
 | `/posts/<slug>/` | 正文、目录、阅读进度、上一篇/下一篇、Issue 评论 |
 | `/ideas/` | 奇思便签墙 |
 | `/ideas/<slug>/` | 单张大便签，左右翻页 |
+| `/design/` | 设计实验索引墙，按分类筛选 |
+| `/design/<slug>/` | 可交互 demo playground、参数面板与拆解笔记 |
 | `/guestbook/` | 留言墙（GitHub Issue） |
 | `/about/` | 理念与经历：武汉大学 → 光谷 → 漕河泾 |
 | `/404.html` | 404 |
@@ -34,6 +36,25 @@ draft: true            # 可选，草稿不发布
 ---
 
 正文，标准 Markdown。文章里的 `##` 会进目录。
+```
+
+## 写设计实验
+
+在 `content/design/` 新建 `YYYY-MM-DD-<slug>.md`，并在 `src/design/<demo>/` 放对应的静态 JS/CSS/HTML 资产。资产会被复制到 `_site/assets/design/<demo>/`；详情页直接把可交互 demo 和参数面板嵌入页面，不使用 iframe。新的 demo 类型需要在 `build.py` 的渲染分支里登记一次。
+
+```markdown
+---
+title: 标题
+date: 2026-12-14
+category: 视觉效果
+tags: [动效, WebGL]
+summary: 一句话摘要
+status: 复刻
+source: https://example.com/  # 可选
+demo: <demo>                 # 对应 src/design/<demo>/
+---
+
+拆解正文，标准 Markdown。
 ```
 
 ## 留言与评论（GitHub Issue）
